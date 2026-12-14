@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ولت کورتکس</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #e0e0e0; min-height: 100vh; padding: 16px; direction: rtl;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  h1 {
+    text-align: center; font-size: 22px; margin-bottom: 6px;
+    background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { text-align: center; font-size: 12px; color: #888; margin-bottom: 10px; }
+  .warn-banner {
+    background: rgba(247,151,30,0.12); border: 1px solid rgba(247,151,30,0.4);
+    color: #ffd200; border-radius: 10px; padding: 8px 12px; font-size: 12px;
+    text-align: center; margin-bottom: 14px; line-height: 1.6;
+  }
+  .card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(10px);
+  }
+  .words-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .word-slot {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 13px;
+    font-family: 'Courier New', monospace; min-height: 40px; display: flex;
+    align-items: center; justify-content: center; transition: all 0.2s;
+    word-break: break-all; direction: ltr; gap: 4px;
+  }
+  .word-slot .num { color: #555; font-size: 10px; }
+  .word-slot.filled { background: rgba(58,123,213,0.15); border-color: rgba(58,123,213,0.4); color: #7ec8ff; }
+  .word-slot.filled .num { color: #4a6b8a; }
+  .btn-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  button {
+    flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit;
+    min-width: 100px; color: #e0e0e0;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-check { background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; }
+  .btn-gen { background: rgba(255,255,255,0.08); color: #e0e0e0; border: 1px solid rgba(255,255,255,0.15); }
+  .btn-copy { background: linear-gradient(135deg, #11998e, #38ef7d); color: #052e16; }
+  .btn-start { background: linear-gradient(135deg, #11998e, #38ef7d); color: #052e16; }
+  .btn-stop { background: linear-gradient(135deg, #eb3349, #f45c43); color: #fff; }
+
+  .mode-control { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mode-control label { font-size: 13px; color: #aaa; }
+  .mode-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mode-btns button {
+    flex: 0 0 auto; padding: 6px 12px; font-size: 12px;
+    background: rgba(255,255,255,0.06); color: #aaa; border-radius: 8px; min-width: auto;
+  }
+  .mode-btns button.active { background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; font-weight: 700; }
+
+  .speed-control { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .speed-control label { font-size: 13px; color: #aaa; }
+  .speed-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .speed-btns button {
+    flex: 0 0 auto; padding: 6px 10px; font-size: 12px;
+    background: rgba(255,255,255,0.06); color: #aaa; border-radius: 8px; min-width: auto;
+  }
+  .speed-btns button.active { background: linear-gradient(135deg, #f7971e, #ffd200); color: #000; font-weight: 700; }
+  .result {
+    padding: 10px; border-radius: 10px; font-size: 13px; text-align: center;
+    margin-bottom: 12px; display: none;
+  }
+  .result.show { display: block; }
+  .result.valid { background: rgba(56,239,125,0.15); color: #38ef7d; border: 1px solid rgba(56,239,125,0.3); }
+  .result.invalid { background: rgba(235,51,73,0.15); color: #f45c43; border: 1px solid rgba(235,51,73,0.3); }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button {
+    flex: 1; padding: 8px; font-size: 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.06); color: #888; min-width: auto;
+  }
+  .tabs button.active { background: linear-gradient(135deg, #3a7bd5, #00d2ff); color: #fff; }
+
+  .logs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .logs-header h2 { font-size: 15px; color: #ccc; }
+  .logs-header .clear-btn {
+    flex: 0 0 auto; padding: 4px 10px; font-size: 11px;
+    background: rgba(235,51,73,0.2); color: #f45c43; border-radius: 6px; min-width: auto;
+  }
+  .logs {
+    max-height: 340px; overflow-y: auto; display: flex;
+    flex-direction: column; gap: 6px; padding-left: 4px;
+  }
+  .logs::-webkit-scrollbar { width: 6px; }
+  .logs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+  .log-item {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    border-radius: 10px; cursor: pointer; transition: all 0.15s;
+    font-size: 13px; border: 1px solid transparent; direction: ltr;
+  }
+  .log-item:hover { transform: translateX(-3px); }
+  .log-item.success { background: rgba(56,239,125,0.08); border-color: rgba(56,239,125,0.25); }
+  .log-item.fail { background: rgba(235,51,73,0.08); border-color: rgba(235,51,73,0.25); }
+  .log-item .log-num { font-weight: 700; font-size: 11px; min-width: 50px; }
+  .log-item.success .log-num { color: #38ef7d; }
+  .log-item.fail .log-num { color: #f45c43; }
+  .log-item .log-status { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .log-item.success .log-status { background: rgba(56,239,125,0.2); color: #38ef7d; }
+  .log-item.fail .log-status { background: rgba(235,51,73,0.2); color: #f45c43; }
+  .log-item .log-preview {
+    flex: 1; font-family: 'Courier New', monospace; font-size: 11px; color: #777;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    direction: ltr; text-align: left;
+  }
+  .log-item .log-copy {
+    flex: 0 0 auto; padding: 4px 8px; font-size: 11px;
+    background: rgba(58,123,213,0.25); color: #7ec8ff; border-radius: 6px; min-width: auto;
+  }
+  .log-item .log-copy:active { background: rgba(58,123,213,0.5); }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 100;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    background: #1a1a2e; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 20px; max-width: 500px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-content h3 {
+    font-size: 15px; margin-bottom: 12px; color: #7ec8ff;
+    direction: ltr; text-align: center;
+  }
+  .modal-words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .modal-words .word-slot { font-size: 12px; background: rgba(0,0,0,0.4); }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button { flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; }
+  .modal-copy { background: linear-gradient(135deg, #11998e, #38ef7d); color: #052e16; }
+  .modal-close { background: rgba(255,255,255,0.1); color: #ccc; }
+
+  .stats { display: flex; gap: 8px; margin-bottom: 4px; font-size: 12px; color: #888; }
+  .stats span { flex: 1; text-align: center; }
+  .stats b { color: #7ec8ff; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: rgba(56,239,125,0.95); color: #052e16; padding: 12px 24px;
+    border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 200;
+    transition: transform 0.3s; pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ ولت کورتکس</h1>
+  <p class="subtitle">شبیه‌ساز آموزشی BIP39</p>
+
+  <div class="warn-banner">
+    ⚠️ این ابزار فقط برای <b>آموزش</b> است. هرگز از عبارت‌های تولیدشده اینجا برای نگهداری دارایی واقعی استفاده نکنید.
+  </div>
+
+  <div class="card">
+    <div class="words-box" id="wordsBox"></div>
+    <div class="result" id="result"></div>
+    <div class="btn-row">
+      <button class="btn-check" onclick="checkCurrent()">🔍 چک کن</button>
+      <button class="btn-gen" onclick="generateOne()">🎲 تصادفی</button>
+      <button class="btn-copy" onclick="copyCurrent()">📋 کپی</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="mode-control">
+      <label>حالت تولید:</label>
+      <div class="mode-btns" id="modeBtns">
+        <button data-mode="valid" class="active">✅ معتبر</button>
+        <button data-mode="invalid">❌ نامعتبر</button>
+        <button data-mode="mixed">🎲 تصادفی</button>
+      </div>
+    </div>
+    <div class="speed-control">
+      <label>سرعت:</label>
+      <div class="speed-btns" id="speedBtns"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-start" id="startBtn" onclick="toggleRun()">▶️ شروع</button>
+    </div>
+    <div class="stats">
+      <span>کل: <b id="statTotal">0</b></span>
+      <span>معتبر: <b id="statValid" style="color:#38ef7d">0</b></span>
+      <span>نامعتبر: <b id="statInvalid" style="color:#f45c43">0</b></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button id="tabAll" class="active" onclick="switchTab('all')">📋 همه</button>
+      <button id="tabSuccess" onclick="switchTab('success')">✅ موفق‌ها</button>
+    </div>
+    <div class="logs-header">
+      <h2 id="logsTitle">لاگ‌ها</h2>
+      <button class="clear-btn" onclick="clearLogs()">پاک کردن</button>
+    </div>
+    <div class="logs" id="logs"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <h3 id="modalTitle"></h3>
+    <div class="modal-words" id="modalWords"></div>
+    <div class="modal-actions">
+      <button class="modal-copy" onclick="copyModal()">📋 کپی کلمات</button>
+      <button class="modal-close" onclick="closeModal()">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">✅ کپی شد</div>
+
+<script>
+/* ============================================================
+   وضعیت
+   ============================================================ */
+let WORDLIST = [];
+let wordlistReady = false;
+let currentWords = [];
+let logs = [];
+let logCounter = 0;
+let running = false;
+let speed = 1;
+let runTimer = null;
+let currentTab = 'all';
+let modalWords = [];
+let genMode = 'valid'; // valid | invalid | mixed
+const MAX_LOGS = 500;
+
+/* ============================================================
+   بارگذاری wordlist (با fallback کامل)
+   ============================================================ */
+async function loadWordlist() {
+  const urls = [
+    'https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt',
+    'https://cdn.jsdelivr.net/gh/bitcoin/bips@master/bip-0039/english.txt'
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const words = (await res.text()).trim().split(/\s+/);
+      if (words.length === 2048) {
+        WORDLIST = words;
+        wordlistReady = true;
+        return true;
+      }
+    } catch (e) { /* next */ }
+  }
+  return false;
+}
+
+/* ============================================================
+   رمزنگاری
+   ============================================================ */
+async function sha256Bytes(bytes) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+}
+
+/* ============================================================
+   BIP39 — تولید و اعتبارسنجی واقعی
+   ============================================================ */
+function bytesToBits(bytes) {
+  const bits = [];
+  for (const b of bytes) {
+    for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
+  }
+  return bits;
+}
+
+function bitsToBytes(bits) {
+  const bytes = new Uint8Array(bits.length / 8);
+  for (let i = 0; i < bytes.length; i++) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+    bytes[i] = b;
+  }
+  return bytes;
+}
+
+/** تولید ۱۲ کلمه‌ی معتبر BIP39 (۱۲۸ بیت آنتروپی + ۴ بیت checksum) */
+async function generateValidMnemonic() {
+  const entropy = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await sha256Bytes(entropy);
+  const allBits = bytesToBits(entropy).concat(bytesToBits(hash).slice(0, 4));
+  const words = [];
+  for (let i = 0; i < 12; i++) {
+    let idx = 0;
+    for (let j = 0; j < 11; j++) idx = (idx << 1) | allBits[i * 11 + j];
+    words.push(WORDLIST[idx]);
+  }
+  return words;
+}
+
+/** اعتبارسنجی BIP39 (۱۲ کلمه) */
+async function isValidMnemonic(words) {
+  if (words.length !== 12 || !wordlistReady) return false;
+  const indices = [];
+  for (const w of words) {
+    const idx = WORDLIST.indexOf(w);
+    if (idx < 0) return false;
+    indices.push(idx);
+  }
+  const allBits = [];
+  for (const idx of indices) {
+    for (let i = 10; i >= 0; i--) allBits.push((idx >> i) & 1);
+  }
+  const entropyBits = allBits.slice(0, 128);
+  const checksumBits = allBits.slice(128, 132);
+  const hash = await sha256Bytes(bitsToBytes(entropyBits));
+  const expected = bytesToBits(hash).slice(0, 4);
+  return checksumBits.every((b, i) => b === expected[i]);
+}
+
+/** تولید معتبر یا نامعتبر بر اساس حالت */
+async function generateMnemonicByMode() {
+  const valid = await generateValidMnemonic();
+  const makeInvalid = genMode === 'invalid' || (genMode === 'mixed' && Math.random() < 0.5);
+  if (!makeInvalid) return valid;
+  // یک کلمه را جایگزین کن (با احتمال بالا checksum می‌شکند)
+  const copy = valid.slice();
+  const pos = Math.floor(Math.random() * 12);
+  let newIdx;
+  do {
+    newIdx = crypto.getRandomValues(new Uint32Array(1))[0] % WORDLIST.length;
+  } while (WORDLIST[newIdx] === copy[pos]);
+  copy[pos] = WORDLIST[newIdx];
+  return copy;
+}
+
+/* ============================================================
+   رندر
+   ============================================================ */
+function renderWordsBox(words) {
+  const box = document.getElementById('wordsBox');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 12; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'word-slot' + (words[i] ? ' filled' : '');
+    if (words[i]) {
+      const w = document.createElement('span');
+      w.textContent = words[i];
+      const n = document.createElement('span');
+      n.className = 'num';
+      n.textContent = '#' + (i + 1);
+      slot.appendChild(w);
+      slot.appendChild(n);
+    } else {
+      const n = document.createElement('span');
+      n.className = 'num';
+      n.textContent = '#' + (i + 1);
+      slot.appendChild(n);
+    }
+    frag.appendChild(slot);
+  }
+  box.appendChild(frag);
+}
+
+function showResult(msg, ok) {
+  const el = document.getElementById('result');
+  el.textContent = msg;
+  el.className = 'result show ' + (ok ? 'valid' : 'invalid');
+}
+
+/* ============================================================
+   کپی
+   ============================================================ */
+function formatWords(words) { return words.join(' '); }
+
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('✅ کپی شد', true);
+    return true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('✅ کپی شد', true); }
+    catch (err) { showToast('❌ کپی نشد', false); }
+    document.body.removeChild(ta);
+  }
+}
+
+function copyCurrent() {
+  if (currentWords.length !== 12) { showToast('❌ کلمه‌ای وجود ندارد', false); return; }
+  copyToClipboard(formatWords(currentWords));
+}
+
+function copyModal() {
+  if (!modalWords.length) return;
+  copyToClipboard(formatWords(modalWords));
+}
+
+let toastTimer = null;
+function showToast(msg, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = ok ? 'rgba(56,239,125,0.95)' : 'rgba(235,51,73,0.95)';
+  t.style.color = ok ? '#052e16' : '#fff';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ============================================================
+   لاگ‌ها
+   ============================================================ */
+function addLog(words, ok) {
+  logCounter++;
+  logs.unshift({ id: logCounter, words: words.slice(), ok });
+  if (logs.length > MAX_LOGS) logs.length = MAX_LOGS;
+  updateStats();
+  // رندر بهینه: فقط اگر با تب فعلی سازگار است، prepend کن
+  const shouldShow = currentTab === 'all' || (currentTab === 'success' && ok);
+  if (shouldShow) prependLogItem(logs[0]);
+  updateLogsTitle();
+}
+
+function prependLogItem(log) {
+  const el = document.getElementById('logs');
+  // اگر پیام "خالی" هست، پاکش کن
+  const empty = el.querySelector('.empty-msg');
+  if (empty) empty.remove();
+
+  const item = buildLogItem(log);
+  el.insertBefore(item, el.firstChild);
+  // حذف اضافی‌ها
+  while (el.children.length > MAX_LOGS) el.removeChild(el.lastChild);
+}
+
+function buildLogItem(log) {
+  const item = document.createElement('div');
+  item.className = 'log-item ' + (log.ok ? 'success' : 'fail');
+  item.dataset.logId = log.id;
+
+  const num = document.createElement('span');
+  num.className = 'log-num';
+  num.textContent = 'Log ' + log.id;
+
+  const status = document.createElement('span');
+  status.className = 'log-status';
+  status.textContent = log.ok ? 'موفق' : 'ناموفق';
+
+  const preview = document.createElement('span');
+  preview.className = 'log-preview';
+  preview.textContent = log.words.slice(0, 3).join(' ') + ' ...';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.className = 'log-copy';
+  copyBtn.textContent = '📋';
+  copyBtn.setAttribute('aria-label', 'کپی کلمات');
+  copyBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    copyToClipboard(formatWords(log.words));
+  });
+
+  item.appendChild(num);
+  item.appendChild(status);
+  item.appendChild(preview);
+  item.appendChild(copyBtn);
+
+  item.addEventListener('click', () => openModal(log));
+  return item;
+}
+
+function renderLogs() {
+  const el = document.getElementById('logs');
+  el.innerHTML = '';
+  const filtered = currentTab === 'success' ? logs.filter(l => l.ok) : logs;
+  updateLogsTitle();
+  if (filtered.length === 0) {
+    const msg = document.createElement('div');
+    msg.className = 'empty-msg';
+    msg.style.cssText = 'text-align:center;color:#555;padding:20px;font-size:12px';
+    msg.textContent = currentTab === 'success' ? 'هنوز لاگ موفقی نیست' : 'هنوز لاگی ثبت نشده';
+    el.appendChild(msg);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const log of filtered) frag.appendChild(buildLogItem(log));
+  el.appendChild(frag);
+}
+
+function updateLogsTitle() {
+  const n = currentTab === 'success' ? logs.filter(l => l.ok).length : logs.length;
+  document.getElementById('logsTitle').textContent =
+    currentTab === 'success' ? `✅ موفق‌ها (${n})` : `📋 همه (${n})`;
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = logs.length;
+  document.getElementById('statValid').textContent = logs.filter(l => l.ok).length;
+  document.getElementById('statInvalid').textContent = logs.filter(l => !l.ok).length;
+}
+
+function clearLogs() {
+  if (!logs.length) { showToast('لاگی وجود ندارد', false); return; }
+  if (!confirm('همه لاگ‌ها پاک شوند؟')) return;
+  logs = []; logCounter = 0;
+  renderLogs(); updateStats();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabAll').classList.toggle('active', tab === 'all');
+  document.getElementById('tabSuccess').classList.toggle('active', tab === 'success');
+  renderLogs();
+}
+
+/* ============================================================
+   مودال
+   ============================================================ */
+function openModal(log) {
+  modalWords = log.words.slice();
+  document.getElementById('modalTitle').textContent =
+    `Log ${log.id} — ${log.ok ? '✅ معتبر' : '❌ نامعتبر'}`;
+  const box = document.getElementById('modalWords');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  log.words.forEach((w, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'word-slot filled';
+    const s = document.createElement('span');
+    s.textContent = w;
+    const n = document.createElement('span');
+    n.className = 'num';
+    n.textContent = '#' + (i + 1);
+    slot.appendChild(s);
+    slot.appendChild(n);
+    frag.appendChild(slot);
+  });
+  box.appendChild(frag);
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  modalWords = [];
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('modal').classList.contains('show')) {
+    closeModal();
+  }
+});
+
+/* ============================================================
+   کنترل‌ها
+   ============================================================ */
+function renderSpeedButtons() {
+  const box = document.getElementById('speedBtns');
+  box.innerHTML = '';
+  for (let s = 1; s <= 10; s++) {
+    const b = document.createElement('button');
+    b.textContent = s + 'x';
+    if (s === speed) b.classList.add('active');
+    b.addEventListener('click', () => {
+      speed = s;
+      renderSpeedButtons();
+      if (running) { clearTimeout(runTimer); scheduleLoop(); }
+    });
+    box.appendChild(b);
+  }
+}
+
+document.getElementById('modeBtns').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  genMode = btn.dataset.mode;
+  document.querySelectorAll('#modeBtns button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === genMode);
+  });
+});
+
+/* ============================================================
+   اجرا
+   ============================================================ */
+function toggleRun() { running ? stopRun() : startRun(); }
+
+function startRun() {
+  if (!wordlistReady) { showToast('لیست کلمات در حال بارگذاری...', false); return; }
+  running = true;
+  const btn = document.getElementById('startBtn');
+  btn.textContent = '⏹️ توقف';
+  btn.className = 'btn-stop';
+  scheduleLoop();
+}
+
+function stopRun() {
+  running = false;
+  clearTimeout(runTimer);
+  const btn = document.getElementById('startBtn');
+  btn.textContent = '▶️ شروع';
+  btn.className = 'btn-start';
+}
+
+function scheduleLoop() {
+  if (!running) return;
+  const delay = Math.max(50, 1000 / speed);
+  runTimer = setTimeout(async () => {
+    if (!running) return;
+    const words = await generateMnemonicByMode();
+    currentWords = words;
+    renderWordsBox(words);
+    const ok = await isValidMnemonic(words);
+    showResult(ok ? '✅ معتبر (checksum صحیح)' : '❌ نامعتبر — checksum مطابقت ندارد', ok);
+    addLog(words, ok);
+    scheduleLoop();
+  }, delay);
+}
+
+/* ============================================================
+   دکمه‌های اصلی
+   ============================================================ */
+async function generateOne() {
+  if (!wordlistReady) { showToast('لیست کلمات در حال بارگذاری...', false); return; }
+  currentWords = await generateMnemonicByMode();
+  renderWordsBox(currentWords);
+  document.getElementById('result').classList.remove('show');
+}
+
+async function checkCurrent() {
+  if (currentWords.length !== 12) { showResult('❌ ابتدا ۱۲ کلمه تولید کن', false); return; }
+  const ok = await isValidMnemonic(currentWords);
+  showResult(ok ? '✅ معتبر (checksum صحیح)' : '❌ نامعتبر — checksum مطابقت ندارد', ok);
+  addLog(currentWords.slice(), ok);
+}
+
+/* ============================================================
+   شروع
+   ============================================================ */
+(async function init() {
+  renderWordsBox([]);
+  renderSpeedButtons();
+
+  const ok = await loadWordlist();
+  if (!ok) {
+    showToast('❌ بارگذاری wordlist شکست خورد — اتصال اینترنت را بررسی کنید', false);
+    document.querySelectorAll('button').forEach(b => {
+      if (b.id !== 'startBtn' && !b.classList.contains('clear-btn') &&
+          !b.classList.contains('modal-close') && !b.classList.contains('mode-btns')) {
+        // فقط دکمه‌های اصلی را غیرفعال کن
+      }
+    });
+    document.getElementById('startBtn').disabled = true;
+    return;
+  }
+
+  console.log('کلمات بارگذاری‌شده:', WORDLIST.length);
+  generateOne();
+})();
+</script>
+</body>
+</html>
